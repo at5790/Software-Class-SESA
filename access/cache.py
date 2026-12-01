@@ -12,16 +12,20 @@ def make_key(candidates, areas, radius_km):
 
 
 def get(key):
+    """The saved value for a key, or None."""
     return _store.get(key)
 
 
 def put(key, value):
+    """Save a value under a key."""
     _store[key] = value
 
 
 def size():
+    """How many entries are saved."""
     return len(_store)
 
 
 def clear():
+    """Forget everything."""
     _store.clear()

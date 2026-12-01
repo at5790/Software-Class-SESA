@@ -1,5 +1,5 @@
 from access.baseline import baseline_coverage, underserved_areas
-from access.coverage import coverage_matrix
+from access.coverage import cached_coverage_matrix
 from access.validation import check_valid_campaign
 
 
@@ -46,6 +46,7 @@ def allocate_doses(picks, available_doses, capacity_by_site=None):
 
 
 def impact_metrics(baseline, allocated, available_doses, doses_left):
+    """Coverage before and after the plan, plus dose totals."""
     total = baseline["total_population"]
     extra = sum(p["gain"] for p in allocated)
     after = baseline["covered_population"] + extra
@@ -60,11 +61,12 @@ def impact_metrics(baseline, allocated, available_doses, doses_left):
 
 
 def optimize(campaign, areas, providers, candidates):
+    """Pick sites and doses for a campaign and report the impact."""
     radius = campaign.get("radius_km")
     doses = campaign.get("available_doses")
     check_valid_campaign(radius, campaign.get("max_sites"), doses)
     under = underserved_areas(areas, providers, radius)
-    matrix = coverage_matrix(candidates, under, radius)
+    matrix = cached_coverage_matrix(candidates, under, radius)
     blocked = set(campaign.get("unavailable_site_ids", []))
     matrix = {cid: ids for cid, ids in matrix.items() if cid not in blocked}
     pop = {a["id"]: a["population"] for a in under}

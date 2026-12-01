@@ -10,14 +10,17 @@ class OptimizationError(ValueError):
 
 
 def is_number(val):
+    """True for an int or float (not a bool)."""
     return isinstance(val, (int, float)) and not isinstance(val, bool)
 
 
 def is_whole(val):
+    """True for an int (not a bool)."""
     return isinstance(val, int) and not isinstance(val, bool)
 
 
 def check_valid_campaign(radius_km, max_sites, available_doses):
+    """Raise OptimizationError if the campaign settings are bad."""
     if not is_number(radius_km) or radius_km <= 0:
         raise OptimizationError("radius_km must be a number above 0.")
     if not is_whole(max_sites) or max_sites < 0:

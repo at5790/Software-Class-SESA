@@ -11,16 +11,19 @@ def providers_in_range(location, providers, radius_km):
 
 
 def area_has_access(area, providers, radius_km):
+    """True if an active provider is within the radius of the area."""
     nearby = providers_in_range(area["location"], providers, radius_km)
     return len(nearby) > 0
 
 
 def underserved_areas(areas, providers, radius_km):
+    """Areas with no active provider within the radius."""
     return [a for a in areas
             if not area_has_access(a, providers, radius_km)]
 
 
 def baseline_coverage(areas, providers, radius_km):
+    """Population and percent covered by existing providers."""
     total = sum(a["population"] for a in areas)
     served = sum(a["population"] for a in areas
                  if area_has_access(a, providers, radius_km))
@@ -32,6 +35,7 @@ def baseline_coverage(areas, providers, radius_km):
 
 
 def area_access(area, providers, radius_km):
+    """Access report for one area: who is in range."""
     ids = providers_in_range(area["location"], providers, radius_km)
     return {
         "area_id": area["id"],
@@ -42,6 +46,7 @@ def area_access(area, providers, radius_km):
 
 
 def nearest_provider(area, providers):
+    """The closest active provider to an area, with its distance."""
     best = None
     for p in providers:
         if not p.get("active", True):

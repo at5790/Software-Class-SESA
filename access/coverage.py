@@ -37,6 +37,7 @@ def coverage_matrix(candidates, areas_to_cover, radius_km):
 
 
 def candidate_coverage(candidate, areas_to_cover, radius_km):
+    """Areas and population one candidate site can reach."""
     reach = reachable_areas(candidate, areas_to_cover, radius_km)
     return {
         "candidate_id": candidate["id"],

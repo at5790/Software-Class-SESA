@@ -1,4 +1,5 @@
 from access.geo import distance_km
+from access import cache
 
 
 def reachable_areas(candidate, areas_to_cover, radius_km):
@@ -25,3 +26,13 @@ def candidate_coverage(candidate, areas_to_cover, radius_km):
         "area_ids": [a["id"] for a in reach],
         "reachable_population": sum(a["population"] for a in reach),
     }
+
+
+def cached_coverage_matrix(candidates, areas_to_cover, radius_km):
+    """Same as coverage_matrix, but remembers the answer."""
+    key = cache.make_key(candidates, areas_to_cover, radius_km)
+    matrix = cache.get(key)
+    if matrix is None:
+        matrix = coverage_matrix(candidates, areas_to_cover, radius_km)
+        cache.put(key, matrix)
+    return {cid: set(ids) for cid, ids in matrix.items()}

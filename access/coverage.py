@@ -1,12 +1,29 @@
-from access.geo import distance_km
+import math
+
 from access import cache
+from access.geo import EARTH_RADIUS_KM, distance_km, to_lat_lon
+
+KM_PER_DEGREE = EARTH_RADIUS_KM * math.pi / 180
+
+
+def within_radius(point_a, point_b, radius_km):
+    """True if the two points are within radius_km of each other.
+
+    Skips the full distance math when the latitudes alone already show
+    the points are too far apart.
+    """
+    lat_a = to_lat_lon(point_a)[0]
+    lat_b = to_lat_lon(point_b)[0]
+    if abs(lat_a - lat_b) * KM_PER_DEGREE > radius_km + 1e-9:
+        return False
+    return distance_km(point_a, point_b) <= radius_km
 
 
 def reachable_areas(candidate, areas_to_cover, radius_km):
     """Areas within radius_km of the candidate site."""
     return [
         a for a in areas_to_cover
-        if distance_km(candidate["location"], a["location"]) <= radius_km
+        if within_radius(candidate["location"], a["location"], radius_km)
     ]
 
 

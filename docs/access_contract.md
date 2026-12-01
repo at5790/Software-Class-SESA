@@ -17,3 +17,11 @@ optimize(...) returns:
 
 Notes: Mongo's _id is converted to a string "id" before calling these
 functions. For the MVP, set max_sites to the number of mobile units.
+
+simulate(campaign, areas, providers, candidates, changes) returns the same
+shape as optimize(...). `changes` can hold available_doses, max_sites,
+radius_km and unavailable_site_ids. Any other key is ignored.
+
+Errors: optimize raises OptimizationError (a ValueError, so the API should
+answer 400) when radius_km is not a number above 0, or max_sites or
+available_doses is not a whole number >= 0.

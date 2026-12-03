@@ -80,3 +80,16 @@ def test_tied_vans_first_van_wins():
     assert assignments == {"Van 1": ["A"], "Van 2": ["B"]}
     assert unassigned == []
 
+# testing 
+def test_assignment_when_larger_site_comes_last():
+    units = [
+        {"name": "Van 1", "dose_capacity": 100, "active": True},
+        {"name": "Van 2", "dose_capacity": 90, "active": True},
+    ]
+
+    allocations = {"A": 90, "B": 100}
+
+    assignments, unassigned = assign_sites(units, allocations)
+
+    assert assignments == {"Van 1": ["B"], "Van 2": ["A"]}
+    assert unassigned == []

@@ -74,6 +74,7 @@ def load_areas(db=dbc.SE_DB):
     areas = read_areas()
     dbc.drop(AREAS_COLLECTION, db=db)
     dbc.create_many(AREAS_COLLECTION, areas, db=db)
+    dbc.create_geo_index(AREAS_COLLECTION, db=db)
     return len(areas)
 
 

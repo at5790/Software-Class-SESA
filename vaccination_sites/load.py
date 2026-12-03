@@ -115,6 +115,7 @@ def load_sites(db=dbc.SE_DB):
     sites, skipped = read_sites()
     dbc.drop(SITES_COLLECTION, db=db)
     dbc.create_many(SITES_COLLECTION, sites, db=db)
+    dbc.create_geo_index(SITES_COLLECTION, db=db)
     return len(sites), skipped
 
 

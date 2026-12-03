@@ -63,6 +63,7 @@ def load_states(db=dbc.SE_DB):
     states = read_states()
     dbc.drop(STATES_COLLECTION, db=db)
     dbc.create_many(STATES_COLLECTION, states, db=db)
+    dbc.create_geo_index(STATES_COLLECTION, db=db)
     return len(states)
 
 

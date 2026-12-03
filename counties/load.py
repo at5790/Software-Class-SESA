@@ -54,6 +54,7 @@ def load_counties(db=dbc.SE_DB):
     counties = read_counties()
     dbc.drop(COUNTIES_COLLECTION, db=db)
     dbc.create_many(COUNTIES_COLLECTION, counties, db=db)
+    dbc.create_geo_index(COUNTIES_COLLECTION, db=db)
     return len(counties)
 
 

@@ -25,8 +25,8 @@ def mongo_meters():
     """MongoDB's distance in meters from ORIGIN to each of POINTS."""
     coll = dbc.get_collection(COLLECTION, db=dbc.TEST_DB)
     coll.drop()
-    coll.insert_many([{'i': i, 'location': p} for i, p in enumerate(POINTS)])
-    coll.create_index([('location', '2dsphere')])
+    coll.insert_many([{'i': i, dbc.LOCATION: p} for i, p in enumerate(POINTS)])
+    dbc.create_geo_index(COLLECTION, db=dbc.TEST_DB)
     rows = coll.aggregate([{'$geoNear': {
         'near': ORIGIN, 'distanceField': 'meters', 'spherical': True}}])
     meters = {row['i']: row['meters'] for row in rows}

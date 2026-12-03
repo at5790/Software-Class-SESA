@@ -10,6 +10,7 @@ import counties.load as load
 import counties.query as qry
 import data.db_connect as dbc
 import states.load as states_load
+from geo.points import to_lat_lon
 
 
 @pytest.fixture
@@ -27,8 +28,8 @@ def test_every_census_county_is_loaded(census_rows):
         assert county['name'] == row['COUNAME']
         assert county['state_fips'] == row['STATEFP']
         assert county['population'] == int(row['POPULATION'])
-        lon, lat = county['location']['coordinates']
-        assert (lat, lon) == (float(row['LATITUDE']), float(row['LONGITUDE']))
+        assert to_lat_lon(county[dbc.LOCATION]) == (
+            float(row['LATITUDE']), float(row['LONGITUDE']))
 
 
 def test_every_county_belongs_to_a_loaded_state():

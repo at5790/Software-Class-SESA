@@ -11,6 +11,7 @@ import areas.load as load
 import areas.query as qry
 import counties.load as counties_load
 import data.db_connect as dbc
+from geo.points import to_lat_lon
 
 
 @pytest.fixture
@@ -33,8 +34,8 @@ def test_every_tract_becomes_an_area(tract_rows):
         assert area['county_fips'] == county_fips
         assert area['population'] == int(row['POPULATION'])
         assert area['target_population'] == area['population']
-        lon, lat = area['location']['coordinates']
-        assert (lat, lon) == (float(row['LATITUDE']), float(row['LONGITUDE']))
+        assert to_lat_lon(area[dbc.LOCATION]) == (
+            float(row['LATITUDE']), float(row['LONGITUDE']))
 
 
 def test_tract_populations_add_up_to_their_county():

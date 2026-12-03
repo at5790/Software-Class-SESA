@@ -9,6 +9,7 @@ import pytest
 import data.db_connect as dbc
 import states.load as load
 import states.query as qry
+from geo.points import to_lat_lon
 
 
 def read_rows(path, encoding='utf-8'):
@@ -31,10 +32,10 @@ def test_every_state_gets_its_census_fips(csv_rows):
 
 
 def test_location_is_the_csv_point(csv_rows):
-    locations = {d['name']: d['location'] for d in load.read_states()}
+    locations = {d['name']: d[dbc.LOCATION] for d in load.read_states()}
     for row in csv_rows:
-        lon, lat = locations[row['State']]['coordinates']
-        assert (lat, lon) == (float(row['Latitude']), float(row['Longitude']))
+        assert to_lat_lon(locations[row['State']]) == (
+            float(row['Latitude']), float(row['Longitude']))
 
 
 def test_state_missing_from_census_stops_the_load(tmp_path, csv_rows):

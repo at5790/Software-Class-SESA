@@ -93,3 +93,7 @@ def test_assignment_when_larger_site_comes_last():
 
     assert assignments == {"Van 1": ["B"], "Van 2": ["A"]}
     assert unassigned == []
+
+
+# test failed - assignment algorithm leaves certain cites unassigned because it assigns to the van with most
+# remaining capacity , cites are processed in the dictionary order -> can leave large sitees unassigned

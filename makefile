@@ -10,6 +10,7 @@ MANUS_DIR = data/manus
 GEO_DIR = geo
 COUNTIES_DIR = counties
 AREAS_DIR = areas
+SITES_DIR = vaccination_sites
 REQ_DIR = .
 
 FORCE:
@@ -30,6 +31,16 @@ all_tests: FORCE
 	cd $(GEO_DIR); make tests
 	cd $(COUNTIES_DIR); make tests
 	cd $(AREAS_DIR); make tests
+	cd $(SITES_DIR); make tests
+
+# Load every collection, each with its geo index, into the local database.
+# For the cloud one, set MONGO_URI and run: make load_data CLOUD_MONGO=1
+# (on the command line, since common.mk's CLOUD_MONGO overrides the env).
+load_data: FORCE
+	python3 -m states.load
+	python3 -m counties.load
+	python3 -m areas.load
+	python3 -m vaccination_sites.load
 
 dev_env: FORCE
 	pip install -r $(REQ_DIR)/requirements-dev.txt

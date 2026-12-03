@@ -14,6 +14,8 @@ from functools import wraps
 
 import pymongo as pm
 
+from geo.distance import km_to_meters
+
 LOCAL = "0"
 CLOUD = "1"
 
@@ -26,6 +28,7 @@ TEST_DB = 'seDB_test'
 client = None
 
 MONGO_ID = '_id'
+LOCATION = 'location'
 
 
 def connect_db():
@@ -146,6 +149,24 @@ def read(collection, db=SE_DB, no_id=True, filt=None) -> list:
             convert_mongo_id(doc)
         ret.append(doc)
     return ret
+
+
+def read_within(collection, point, radius_km, db=SE_DB, no_id=True) -> list:
+    """
+    Returns the docs whose location is within radius_km of point (a GeoJSON
+    point), nearest first. The collection needs create_geo_index().
+    """
+    near = {'$near': {'$geometry': point,
+                      '$maxDistance': km_to_meters(radius_km)}}
+    return read(collection, db=db, no_id=no_id, filt={LOCATION: near})
+
+
+@require_db
+def create_geo_index(collection, db=SE_DB):
+    """
+    Add the 2dsphere index on location that geo queries need.
+    """
+    client[db][collection].create_index([(LOCATION, pm.GEOSPHERE)])
 
 
 def read_dict(collection, key, db=SE_DB, no_id=True) -> dict:

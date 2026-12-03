@@ -10,6 +10,8 @@ import pymongo as pm
 import pytest
 
 import data.db_connect as dbc
+from geo.distance import distance_km
+from geo.points import make_point
 
 CLOUD_URI = 'mongodb://127.0.0.1:27017/'
 
@@ -74,8 +76,37 @@ def test_read_connects(not_connected):
 def test_create_many_then_drop(monkeypatch, no_client):
     monkeypatch.setenv('CLOUD_MONGO', dbc.LOCAL)
     docs = [dict(TEST_DOC), dict(TEST_DOC)]
-    
+
     dbc.create_many(TEST_COLLECTION, docs, db=dbc.TEST_DB)
     assert len(dbc.read(TEST_COLLECTION, db=dbc.TEST_DB)) == len(docs)
     dbc.drop(TEST_COLLECTION, db=dbc.TEST_DB)
     assert dbc.read(TEST_COLLECTION, db=dbc.TEST_DB) == []
+
+
+GEO_COLLECTION = 'db_connect_geo_tests'
+# NYU Tandon, Brooklyn, NY.
+LAT, LON = 40.6943708, -73.9865765
+ORIGIN = make_point(LAT, LON)
+
+
+@pytest.fixture
+def geo_docs(monkeypatch, no_client):
+    """Docs about 1.1 km apart going north from ORIGIN, geo-indexed."""
+    monkeypatch.setenv('CLOUD_MONGO', dbc.LOCAL)
+    docs = [{'i': i, dbc.LOCATION: make_point(LAT + i / 100, LON)}
+            for i in range(10)]
+    dbc.create_many(GEO_COLLECTION, [dict(d) for d in docs], db=dbc.TEST_DB)
+    dbc.create_geo_index(GEO_COLLECTION, db=dbc.TEST_DB)
+    yield docs
+    dbc.drop(GEO_COLLECTION, db=dbc.TEST_DB)
+
+
+def test_read_within_matches_python_distances(geo_docs):
+    radius_km = 5
+
+    def km(doc):
+        return distance_km(ORIGIN, doc[dbc.LOCATION])
+
+    expected = sorted((d for d in geo_docs if km(d) <= radius_km), key=km)
+    found = dbc.read_within(GEO_COLLECTION, ORIGIN, radius_km, db=dbc.TEST_DB)
+    assert found == expected

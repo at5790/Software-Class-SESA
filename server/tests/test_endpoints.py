@@ -156,3 +156,11 @@ def test_endpoints_complete_and_sorted():
     assert ep.ENDPOINT_EP in routes
     assert ep.STATES_EP in routes
     assert ep.SITES_EP in routes
+
+
+@patch('vaccination_sites.query.get_sites', return_value=[])
+def test_vaccination_sites_empty(mock_get_sites):
+    resp = TEST_CLIENT.get(ep.SITES_EP)
+    assert resp.status_code == OK
+    assert resp.get_json()[ep.SITES_RESP] == []
+    mock_get_sites.assert_called_once_with(None)

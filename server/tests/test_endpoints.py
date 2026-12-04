@@ -143,3 +143,16 @@ def test_validate_mobile_unit(field, value, expected):
     }
     data[field] = value
     assert ep.validate_mobile_unit(data) == expected
+
+
+def test_endpoints_complete_and_sorted():
+    resp = TEST_CLIENT.get(ep.ENDPOINT_EP)
+    assert resp.status_code == OK
+
+    routes = resp.get_json()[ep.ENDPOINT_RESP]
+
+    assert routes == sorted(routes)
+    assert ep.HELLO_EP in routes
+    assert ep.ENDPOINT_EP in routes
+    assert ep.STATES_EP in routes
+    assert ep.SITES_EP in routes

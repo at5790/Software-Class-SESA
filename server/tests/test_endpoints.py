@@ -164,3 +164,20 @@ def test_vaccination_sites_empty(mock_get_sites):
     assert resp.status_code == OK
     assert resp.get_json()[ep.SITES_RESP] == []
     mock_get_sites.assert_called_once_with(None)
+
+
+@pytest.mark.parametrize("field", [
+    "available_doses",
+    "mobile_units",
+    "max_sites",
+])
+def test_validate_campaign_zero_values(field):
+    data = {
+        "available_doses": 100,
+        "mobile_units": 5,
+        "max_sites": 5,
+        "radius": 10,
+        "objective": "coverage",
+    }
+    data[field] = 0
+    assert ep.validate_campaign(data) is None

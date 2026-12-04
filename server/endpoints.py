@@ -4,13 +4,14 @@ The endpoint called `endpoints` will return all available endpoints.
 """
 # from http import HTTPStatus
 
-from flask import Flask  # , request
+from flask import Flask, request
 from flask_restx import Resource, Api, fields  # Namespace
 from flask_cors import CORS
 
 # import werkzeug.exceptions as wz
 
 import states.query as sqry
+import vaccination_sites.query as vsqry
 
 app = Flask(__name__)
 CORS(app)
@@ -66,6 +67,9 @@ HELLO_EP = '/hello'
 HELLO_RESP = 'hello'
 STATES_EP = '/states'
 STATE_RESP = 'States:'
+SITES_EP = '/vaccination-sites'
+SITES_RESP = 'Sites'
+COUNTY_ARG = 'county'
 MESSAGE = 'Message'
 
 
@@ -107,3 +111,17 @@ class States(Resource):
         """
         states = sqry.get_states()
         return {STATE_RESP: states}
+
+
+@api.route(SITES_EP)
+class VaccinationSites(Resource):
+    """
+    Lists the existing vaccination sites.
+    """
+    @api.doc(params={COUNTY_ARG: 'County FIPS code, e.g. 36061'})
+    def get(self):
+        """
+        Returns every vaccination site, or only those in one county.
+        """
+        sites = vsqry.get_sites(request.args.get(COUNTY_ARG))
+        return {SITES_RESP: sites}

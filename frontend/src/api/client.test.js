@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { API_URL, getHello, getJson, getStates } from './client.js'
+import { API_URL, SITES_KEY, getHello, getJson, getSites, getStates } from './client.js'
 
 // swap in a fake fetch that returns the given status and body
 function mockFetch(status, body) {
@@ -43,4 +43,11 @@ test('getHello and getStates call the right endpoints', async () => {
   await getStates()
   expect(fetchMock).toHaveBeenNthCalledWith(1, `${API_URL}/hello`)
   expect(fetchMock).toHaveBeenNthCalledWith(2, `${API_URL}/states`)
+})
+
+test('getSites asks for one county and returns the sites list', async () => {
+  const sites = [{ id: '1', name: 'Test Pharmacy' }]
+  const fetchMock = mockFetch(200, { [SITES_KEY]: sites })
+  expect(await getSites('36061')).toEqual(sites)
+  expect(fetchMock).toHaveBeenCalledWith(`${API_URL}/vaccination-sites?county=36061`)
 })

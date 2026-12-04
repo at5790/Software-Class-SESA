@@ -125,3 +125,21 @@ def test_validate_campaign(field, value, expected):
     }
     data[field] = value
     assert ep.validate_campaign(data) == expected
+
+
+@pytest.mark.parametrize("field, value, expected", [
+    ("name", "", "Mobile unit name is required"),
+    ("dose_capacity", 0, "Dose capacity must be positive"),
+    ("dose_capacity", -1, "Dose capacity must be positive"),
+    ("operating_window", "", "Operating window is required"),
+    ("dose_capacity", 100, None),
+])
+def test_validate_mobile_unit(field, value, expected):
+    data = {
+        "name": "Unit 1",
+        "dose_capacity": 100,
+        "active": True,
+        "operating_window": "9 AM - 5 PM",
+    }
+    data[field] = value
+    assert ep.validate_mobile_unit(data) == expected

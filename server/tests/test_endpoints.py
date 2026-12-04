@@ -105,3 +105,23 @@ def test_vaccination_sites_by_county(mock_get_sites):
                            query_string={ep.COUNTY_ARG: TEST_COUNTY})
     assert resp.status_code == OK
     mock_get_sites.assert_called_once_with(TEST_COUNTY)
+
+
+@pytest.mark.parametrize("field, value, expected", [
+    ("available_doses", -1, "available_doses cannot be negative"),
+    ("mobile_units", -1, "mobile_units cannot be negative"),
+    ("max_sites", -1, "max_sites cannot be negative"),
+    ("radius", 0, "radius must be positive"),
+    ("radius", -1, "radius must be positive"),
+    ("radius", 10, None),
+])
+def test_validate_campaign(field, value, expected):
+    data = {
+        "available_doses": 100,
+        "mobile_units": 5,
+        "max_sites": 5,
+        "radius": 10,
+        "objective": "coverage",
+    }
+    data[field] = value
+    assert ep.validate_campaign(data) == expected

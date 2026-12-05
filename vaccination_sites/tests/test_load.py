@@ -30,22 +30,6 @@ def read_result():
     return load.read_sites()
 
 
-@pytest.fixture
-def indexed_areas():
-    """Areas loaded (so indexed) into the test database, dropped after."""
-    areas_load.load_areas(db=dbc.TEST_DB)
-    yield
-    dbc.drop(areas_qry.AREAS_COLLECTION, db=dbc.TEST_DB)
-
-
-@pytest.fixture
-def indexed_counties():
-    """Counties loaded (so indexed) into the test database, dropped after."""
-    counties_load.load_counties(db=dbc.TEST_DB)
-    yield
-    dbc.drop(counties_qry.COUNTIES_COLLECTION, db=dbc.TEST_DB)
-
-
 def test_sites_are_the_rows_not_skipped(listing_rows, read_result):
     """Every row is skipped or becomes a site with its own name and point."""
     sites, skipped = read_result

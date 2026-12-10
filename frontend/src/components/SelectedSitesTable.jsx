@@ -1,7 +1,11 @@
+import { formatCount } from '../format.js'
+
+export const NO_SITES_MSG = 'No sites selected'
+
 // table of the sites the optimizer picked
 function SelectedSitesTable({ sites }) {
   if (sites.length === 0) {
-    return <p>No sites selected</p>
+    return <p>{NO_SITES_MSG}</p>
   }
 
   return (
@@ -18,8 +22,8 @@ function SelectedSitesTable({ sites }) {
         {sites.map((site) => (
           <tr key={site.site_id}>
             <td>{site.site_id}</td>
-            <td>{site.gain.toLocaleString('en-US')}</td>
-            <td>{site.doses.toLocaleString('en-US')}</td>
+            <td>{formatCount(site.gain)}</td>
+            <td>{formatCount(site.doses)}</td>
             <td>{site.new_area_ids.length}</td>
           </tr>
         ))}

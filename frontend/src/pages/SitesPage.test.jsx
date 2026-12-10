@@ -2,8 +2,12 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { SITES_KEY } from '../api/client.js'
+import { ADD_BUTTON, LABELS } from '../components/AddSiteForm.jsx'
+import { ACTIVE } from '../components/SitesTable.jsx'
 import mockSites from '../data/mockSites.js'
 import SitesPage, { DEFAULT_COUNTY, ERROR_MSG, LOADING_MSG } from './SitesPage.jsx'
+
+const NEW_SITE = { name: 'New Clinic', address: '5 New St', capacity: 80 }
 
 // fake backend that answers with the mock sites
 function mockSitesFetch() {
@@ -57,11 +61,11 @@ test('adding a site puts a new active row in the table', async () => {
   render(<SitesPage />)
   // wait for the sites to load first
   await screen.findByText(mockSites[0].name)
-  await user.type(screen.getByLabelText('Name'), 'New Clinic')
-  await user.type(screen.getByLabelText('Address'), '5 New St')
-  await user.type(screen.getByLabelText('Capacity'), '80')
-  await user.click(screen.getByRole('button', { name: 'Add site' }))
+  await user.type(screen.getByLabelText(LABELS.name), NEW_SITE.name)
+  await user.type(screen.getByLabelText(LABELS.address), NEW_SITE.address)
+  await user.type(screen.getByLabelText(LABELS.capacity), String(NEW_SITE.capacity))
+  await user.click(screen.getByRole('button', { name: ADD_BUTTON }))
   expect(screen.getAllByRole('row')).toHaveLength(mockSites.length + 2)
-  const row = screen.getByText('New Clinic').closest('tr')
-  expect(within(row).getByText('Active')).toBeTruthy()
+  const row = screen.getByRole('row', { name: new RegExp(NEW_SITE.name) })
+  expect(within(row).getByText(ACTIVE)).toBeTruthy()
 })

@@ -1,29 +1,38 @@
 import { render, screen, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import mockResult from '../data/mockResult.js'
-import ResultsPage from './ResultsPage.jsx'
+import { formatCount, formatPercent } from '../format.js'
+import ResultsPage, { STAT_LABELS } from './ResultsPage.jsx'
 
-// the box that has this label
+const { metrics } = mockResult
+
+// the stat box with this label
 function statFor(label) {
-  return screen.getByText(label).closest('.stat')
+  return screen.getByRole('group', { name: label })
 }
 
 test('shows coverage before and after', () => {
   render(<ResultsPage />)
-  expect(within(statFor('Coverage before')).getByText('62%')).toBeTruthy()
-  expect(within(statFor('Coverage after')).getByText('81.6%')).toBeTruthy()
+  const before = formatPercent(metrics.baseline_coverage_pct)
+  const after = formatPercent(metrics.post_coverage_pct)
+  expect(within(statFor(STAT_LABELS.before)).getByText(before)).toBeTruthy()
+  expect(within(statFor(STAT_LABELS.after)).getByText(after)).toBeTruthy()
 })
 
 test('shows people reached with a comma', () => {
   render(<ResultsPage />)
-  expect(within(statFor('People newly reached')).getByText('9,800')).toBeTruthy()
+  const reached = formatCount(metrics.additional_population)
+  expect(within(statFor(STAT_LABELS.reached)).getByText(reached)).toBeTruthy()
 })
 
 test('shows sites selected and doses', () => {
   render(<ResultsPage />)
-  expect(within(statFor('Sites selected')).getByText('3')).toBeTruthy()
-  expect(within(statFor('Doses allocated')).getByText('900')).toBeTruthy()
-  expect(within(statFor('Doses unused')).getByText('100')).toBeTruthy()
+  const sites = String(metrics.sites_selected)
+  expect(within(statFor(STAT_LABELS.sites)).getByText(sites)).toBeTruthy()
+  const allocated = formatCount(metrics.doses_allocated)
+  expect(within(statFor(STAT_LABELS.allocated)).getByText(allocated)).toBeTruthy()
+  const unused = formatCount(metrics.doses_unused)
+  expect(within(statFor(STAT_LABELS.unused)).getByText(unused)).toBeTruthy()
 })
 
 test('shows a table row for each selected site', () => {

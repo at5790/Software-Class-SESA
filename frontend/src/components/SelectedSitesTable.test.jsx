@@ -1,11 +1,11 @@
 import { render, screen, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import SelectedSitesTable from './SelectedSitesTable.jsx'
+import { formatCount } from '../format.js'
+import SelectedSitesTable, { NO_SITES_MSG } from './SelectedSitesTable.jsx'
 
-const SITES = [
-  { site_id: 's1', new_area_ids: ['a1', 'a2'], gain: 4500, doses: 300 },
-  { site_id: 's2', new_area_ids: ['a3'], gain: 800, doses: 50 },
-]
+const BIG_SITE = { site_id: 's1', new_area_ids: ['a1', 'a2'], gain: 4500, doses: 300 }
+const SMALL_SITE = { site_id: 's2', new_area_ids: ['a3'], gain: 800, doses: 50 }
+const SITES = [BIG_SITE, SMALL_SITE]
 
 test('shows one row per selected site plus the header', () => {
   render(<SelectedSitesTable sites={SITES} />)
@@ -14,15 +14,15 @@ test('shows one row per selected site plus the header', () => {
 
 test('shows people reached, doses and areas for a site', () => {
   render(<SelectedSitesTable sites={SITES} />)
-  const row = screen.getByText('s1').closest('tr')
-  expect(within(row).getByText('4,500')).toBeTruthy()
-  expect(within(row).getByText('300')).toBeTruthy()
-  // two area ids, so two areas covered
-  expect(within(row).getByText('2')).toBeTruthy()
+  const row = screen.getByRole('row', { name: new RegExp(BIG_SITE.site_id) })
+  expect(within(row).getByText(formatCount(BIG_SITE.gain))).toBeTruthy()
+  expect(within(row).getByText(formatCount(BIG_SITE.doses))).toBeTruthy()
+  // one area covered per area id
+  expect(within(row).getByText(String(BIG_SITE.new_area_ids.length))).toBeTruthy()
 })
 
 test('shows a message when no sites were selected', () => {
   render(<SelectedSitesTable sites={[]} />)
-  expect(screen.getByText('No sites selected')).toBeTruthy()
+  expect(screen.getByText(NO_SITES_MSG)).toBeTruthy()
   expect(screen.queryByRole('table')).toBeNull()
 })

@@ -113,3 +113,8 @@ main {
 .error {
   color: #cf222e;
 }
+
+/* put the form error on its own line under the fields */
+.campaign-form .error {
+  flex-basis: 100%;
+}

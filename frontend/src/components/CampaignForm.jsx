@@ -12,19 +12,41 @@ export const LABELS = {
 export const NUMBER_FIELDS = ['available_doses', 'mobile_units', 'max_sites', 'radius']
 
 // only one optimizer for now
-export const OBJECTIVES = { max_coverage: 'Maximum coverage' }
+export const DEFAULT_OBJECTIVE = 'max_coverage'
+export const OBJECTIVES = { [DEFAULT_OBJECTIVE]: 'Maximum coverage' }
+export const SUBMIT_BUTTON = 'Create campaign'
+
+export const NEGATIVE_ERROR = 'cannot be negative'
+export const RADIUS_ERROR = 'Radius must be more than 0'
+
+// these can be 0 but not below
+const COUNT_FIELDS = ['available_doses', 'mobile_units', 'max_sites']
+
+// same rules as validate_campaign in server/endpoints.py, null means it's fine
+export function validateCampaign(campaign) {
+  for (const name of COUNT_FIELDS) {
+    if (campaign[name] < 0) {
+      return `${LABELS[name]} ${NEGATIVE_ERROR}`
+    }
+  }
+  if (campaign.radius <= 0) {
+    return RADIUS_ERROR
+  }
+  return null
+}
 
 const EMPTY = {
   available_doses: '',
   mobile_units: '',
   max_sites: '',
   radius: '',
-  objective: 'max_coverage',
+  objective: DEFAULT_OBJECTIVE,
 }
 
 // form for the campaign limits, passes the campaign to onSubmit
 function CampaignForm({ onSubmit }) {
   const [form, setForm] = useState(EMPTY)
+  const [error, setError] = useState(null)
 
   // one handler for every field, uses the input's name
   function handleChange(event) {
@@ -37,7 +59,12 @@ function CampaignForm({ onSubmit }) {
     for (const name of NUMBER_FIELDS) {
       campaign[name] = Number(form[name])
     }
-    onSubmit(campaign)
+    // don't send a bad campaign, show what's wrong instead
+    const problem = validateCampaign(campaign)
+    setError(problem)
+    if (!problem) {
+      onSubmit(campaign)
+    }
   }
 
   return (
@@ -56,7 +83,8 @@ function CampaignForm({ onSubmit }) {
           ))}
         </select>
       </label>
-      <button type="submit">Create campaign</button>
+      <button type="submit">{SUBMIT_BUTTON}</button>
+      {error && <p className="error">{error}</p>}
     </form>
   )
 }

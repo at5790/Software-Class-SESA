@@ -189,4 +189,13 @@ def test_states_empty(mock_get_states):
     assert resp.status_code == OK
     assert resp.get_json()[ep.STATE_RESP] == {}
     mock_get_states.assert_called_once()
+
+
+@patch('vaccination_sites.query.get_sites', return_value=[])
+def test_vaccination_sites_by_county_empty(mock_get_sites):
+    resp = TEST_CLIENT.get(ep.SITES_EP,
+                           query_string={ep.COUNTY_ARG: TEST_COUNTY})
+    assert resp.status_code == OK
+    assert resp.get_json()[ep.SITES_RESP] == []
+    mock_get_sites.assert_called_once_with(TEST_COUNTY)
     

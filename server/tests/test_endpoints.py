@@ -181,3 +181,12 @@ def test_validate_campaign_zero_values(field):
     }
     data[field] = 0
     assert ep.validate_campaign(data) is None
+
+
+@patch('states.query.get_states', return_value={})
+def test_states_empty(mock_get_states):
+    resp = TEST_CLIENT.get(ep.STATES_EP)
+    assert resp.status_code == OK
+    assert resp.get_json()[ep.STATE_RESP] == {}
+    mock_get_states.assert_called_once()
+    

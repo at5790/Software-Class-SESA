@@ -12,6 +12,16 @@ export const COUNTY_ARG = 'county'
 // key the sites list comes under, SITES_RESP in endpoints.py
 export const SITES_KEY = 'Sites'
 
+// http methods for changing data
+export const POST = 'POST'
+export const PUT = 'PUT'
+export const DELETE = 'DELETE'
+export const JSON_HEADERS = { 'Content-Type': 'application/json' }
+// a delete sends back this status and no body
+export const NO_CONTENT = 204
+// key flask-restx puts the error reason under
+export const MESSAGE_KEY = 'message'
+
 // get json from the backend, throws if the request fails
 export async function getJson(path) {
   const resp = await fetch(`${API_URL}${path}`)
@@ -33,4 +43,36 @@ export function getStates() {
 export async function getSites(county) {
   const data = await getJson(`${SITES_PATH}?${COUNTY_ARG}=${county}`)
   return data[SITES_KEY]
+}
+
+// send json to the backend, throws with the server's reason if it says no
+export async function sendJson(method, path, body) {
+  const resp = await fetch(`${API_URL}${path}`, {
+    method,
+    headers: JSON_HEADERS,
+    body: JSON.stringify(body),
+  })
+  if (!resp.ok) {
+    // some errors, like a crash, don't send json back
+    const data = await resp.json().catch(() => ({}))
+    throw new Error(data[MESSAGE_KEY] ?? `${method} ${path} failed with status ${resp.status}`)
+  }
+  if (resp.status === NO_CONTENT) {
+    return null
+  }
+  return resp.json()
+}
+
+// saves a new site and returns it with the id the server gave it
+export function addSite(site) {
+  return sendJson(POST, SITES_PATH, site)
+}
+
+// only send the fields that changed
+export function updateSite(id, changes) {
+  return sendJson(PUT, `${SITES_PATH}/${id}`, changes)
+}
+
+export function deleteSite(id) {
+  return sendJson(DELETE, `${SITES_PATH}/${id}`)
 }

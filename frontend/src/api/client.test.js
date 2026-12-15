@@ -1,19 +1,26 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import {
-  API_URL, COUNTY_ARG, HELLO_PATH, SITES_KEY, SITES_PATH, STATES_PATH,
-  getHello, getJson, getSites, getStates,
+  API_URL, COUNTY_ARG, DELETE, HELLO_PATH, JSON_HEADERS, MESSAGE_KEY, NO_CONTENT, POST, PUT,
+  SITES_KEY, SITES_PATH, STATES_PATH,
+  addSite, deleteSite, getHello, getJson, getSites, getStates, sendJson, updateSite,
 } from './client.js'
 
 const OK_STATUS = 200
+const CREATED_STATUS = 201
+const BAD_STATUS = 400
 const ERROR_STATUS = 500
 const BODY = { message: 'hi' }
 const COUNTY = '36061'
 const SITES = [{ id: '1', name: 'Test Pharmacy' }]
+const NEW_SITE = { name: 'Test Clinic', capacity: 100 }
+const SAVED_SITE = { ...NEW_SITE, id: '2' }
+const CHANGES = { capacity: 50 }
+const REASON = 'capacity must be a whole number of at least 0'
 
 // swap in a fake fetch that returns the given status and body
 function mockFetch(status, body) {
   const fetchMock = vi.fn().mockResolvedValue({
-    ok: status === OK_STATUS,
+    ok: status < BAD_STATUS,
     status,
     json: async () => body,
   })
@@ -63,4 +70,42 @@ test('getSites asks for one county and returns the sites list', async () => {
   const fetchMock = mockFetch(OK_STATUS, { [SITES_KEY]: SITES })
   expect(await getSites(COUNTY)).toEqual(SITES)
   expect(fetchMock).toHaveBeenCalledWith(`${API_URL}${SITES_PATH}?${COUNTY_ARG}=${COUNTY}`)
+})
+
+test('addSite posts the site as json and returns the saved site', async () => {
+  const fetchMock = mockFetch(CREATED_STATUS, SAVED_SITE)
+  expect(await addSite(NEW_SITE)).toEqual(SAVED_SITE)
+  expect(fetchMock).toHaveBeenCalledWith(`${API_URL}${SITES_PATH}`, {
+    method: POST,
+    headers: JSON_HEADERS,
+    body: JSON.stringify(NEW_SITE),
+  })
+})
+
+test('updateSite puts the changes to that site', async () => {
+  const fetchMock = mockFetch(OK_STATUS, { ...SAVED_SITE, ...CHANGES })
+  await updateSite(SAVED_SITE.id, CHANGES)
+  expect(fetchMock).toHaveBeenCalledWith(`${API_URL}${SITES_PATH}/${SAVED_SITE.id}`,
+    expect.objectContaining({ method: PUT, body: JSON.stringify(CHANGES) }))
+})
+
+test('deleteSite deletes that site and returns nothing', async () => {
+  const fetchMock = mockFetch(NO_CONTENT)
+  expect(await deleteSite(SAVED_SITE.id)).toBeNull()
+  expect(fetchMock).toHaveBeenCalledWith(`${API_URL}${SITES_PATH}/${SAVED_SITE.id}`,
+    expect.objectContaining({ method: DELETE }))
+})
+
+test('sendJson throws the reason the server gives', async () => {
+  mockFetch(BAD_STATUS, { [MESSAGE_KEY]: REASON })
+  await expect(sendJson(POST, SITES_PATH, NEW_SITE)).rejects.toThrow(REASON)
+})
+
+test('sendJson throws the status when the error has no json', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+    ok: false,
+    status: ERROR_STATUS,
+    json: async () => { throw new SyntaxError() },
+  }))
+  await expect(sendJson(POST, SITES_PATH, NEW_SITE)).rejects.toThrow(String(ERROR_STATUS))
 })

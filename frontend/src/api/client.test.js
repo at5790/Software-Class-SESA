@@ -1,8 +1,8 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import {
-  API_URL, COUNTY_ARG, DELETE, HELLO_PATH, JSON_HEADERS, MESSAGE_KEY, NO_CONTENT, POST, PUT,
-  SITES_KEY, SITES_PATH, STATES_PATH,
-  addSite, deleteSite, getHello, getJson, getSites, getStates, sendJson, updateSite,
+  API_URL, COUNTY_ARG, DELETE, HELLO_PATH, JSON_HEADERS, MESSAGE_KEY, NO_CONTENT, POINT, POST,
+  PUT, SITES_KEY, SITES_PATH, STATES_PATH,
+  addSite, deleteSite, getHello, getJson, getSites, getStates, newSite, sendJson, updateSite,
 } from './client.js'
 
 const OK_STATUS = 200
@@ -11,6 +11,9 @@ const BAD_STATUS = 400
 const ERROR_STATUS = 500
 const BODY = { message: 'hi' }
 const COUNTY = '36061'
+const STATE = '36'
+const LATITUDE = 40.71
+const LONGITUDE = -74.0
 const SITES = [{ id: '1', name: 'Test Pharmacy' }]
 const NEW_SITE = { name: 'Test Clinic', capacity: 100 }
 const SAVED_SITE = { ...NEW_SITE, id: '2' }
@@ -108,4 +111,15 @@ test('sendJson throws the status when the error has no json', async () => {
     json: async () => { throw new SyntaxError() },
   }))
   await expect(sendJson(POST, SITES_PATH, NEW_SITE)).rejects.toThrow(String(ERROR_STATUS))
+})
+
+test('newSite adds the location, county, state and active the server needs', () => {
+  const form = { ...NEW_SITE, latitude: LATITUDE, longitude: LONGITUDE }
+  expect(newSite(form, COUNTY)).toEqual({
+    ...NEW_SITE,
+    location: { type: POINT, coordinates: [LONGITUDE, LATITUDE] },
+    county_fips: COUNTY,
+    state_fips: STATE,
+    active: true,
+  })
 })

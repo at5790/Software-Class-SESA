@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getSites } from '../api/client.js'
+import { addSite, getSites, newSite } from '../api/client.js'
 import AddSiteForm from '../components/AddSiteForm.jsx'
 import SitesTable from '../components/SitesTable.jsx'
 
@@ -7,11 +7,13 @@ import SitesTable from '../components/SitesTable.jsx'
 export const DEFAULT_COUNTY = '36007'
 export const LOADING_MSG = 'Loading sites…'
 export const ERROR_MSG = 'Could not load sites'
+export const ADD_ERROR_MSG = 'Could not add site'
 
 // lists the vaccination sites from the backend
 function SitesPage() {
   const [sites, setSites] = useState([])
   const [status, setStatus] = useState('loading')
+  const [addError, setAddError] = useState(null)
 
   // load the sites once when the page opens
   useEffect(() => {
@@ -23,15 +25,24 @@ function SitesPage() {
       .catch(() => setStatus('error'))
   }, [])
 
-  // new sites start active, and get a temporary id until the backend gives one
-  function addSite(site) {
-    setSites((current) => [...current, { ...site, id: String(Date.now()), active: true }])
+  // saves the site on the server, gives back false if the server says no
+  async function saveSite(form) {
+    try {
+      const saved = await addSite(newSite(form, DEFAULT_COUNTY))
+      setSites((current) => [...current, saved])
+      setAddError(null)
+      return true
+    } catch (err) {
+      setAddError(err.message)
+      return false
+    }
   }
 
   return (
     <section>
       <h2>Sites</h2>
-      <AddSiteForm onAdd={addSite} />
+      <AddSiteForm onAdd={saveSite} />
+      {addError && <p className="error">{`${ADD_ERROR_MSG}: ${addError}`}</p>}
       {status === 'loading' && <p>{LOADING_MSG}</p>}
       {status === 'error' && <p className="error">{ERROR_MSG}</p>}
       {status !== 'loading' && <SitesTable sites={sites} />}

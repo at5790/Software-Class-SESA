@@ -63,6 +63,23 @@ export async function sendJson(method, path, body) {
   return resp.json()
 }
 
+// geojson point type, POINT in geo/points.py
+export const POINT = 'Point'
+// a county fips code starts with its state's 2 digits
+const STATE_FIPS_LENGTH = 2
+
+// turns the add site form into what the server wants
+// geojson puts longitude first
+export function newSite({ latitude, longitude, ...fields }, county) {
+  return {
+    ...fields,
+    location: { type: POINT, coordinates: [longitude, latitude] },
+    county_fips: county,
+    state_fips: county.slice(0, STATE_FIPS_LENGTH),
+    active: true,
+  }
+}
+
 // saves a new site and returns it with the id the server gave it
 export function addSite(site) {
   return sendJson(POST, SITES_PATH, site)

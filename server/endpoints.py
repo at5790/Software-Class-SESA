@@ -186,6 +186,13 @@ class Endpoints(Resource):
     This class will serve as live, fetchable documentation of what endpoints
     are available in the system.
     """
+
+    @api.response(HTTPStatus.OK, 'Registered paths', api.model('Endpoints', {
+        ENDPOINT_RESP: fields.List(
+            fields.String,
+            description='All registered paths in alphabetical order',
+            example=['/endpoints', '/hello', '/states']),
+    }))
     def get(self):
         """
         The `get()` method will return a sorted list of available endpoints.
@@ -197,11 +204,20 @@ class Endpoints(Resource):
 @api.route(STATES_EP)
 class States(Resource):
     """
-    The get method will return a list of all states in the database.
+    Return all states keyed by two-letter abbreviation.
     """
+    @api.response(HTTPStatus.OK, 'States by code', api.model('States', {
+        STATE_RESP: fields.Raw(
+            description='States keyed by two-letter abbreviation',
+            example={'NY': {
+                'code': 'NY', 'name': 'New York', 'fips': '36',
+                'location': {'type': 'Point',
+                             'coordinates': [-74.217933, 43.299428]},
+            }}),
+    }))
     def get(self):
         """
-        The get method will return a list of all states in the database.
+        Return all states keyed by two-letter abbreviation.
         """
         states = sqry.get_states()
         return {STATE_RESP: states}

@@ -158,3 +158,11 @@ def test_states_empty(mock_get_states):
     assert resp.status_code == OK
     assert resp.get_json()[ep.STATE_RESP] == {}
     mock_get_states.assert_called_once()
+
+
+def test_swagger_response_models():
+    paths = TEST_CLIENT.get('/swagger.json').get_json()['paths']
+    routes = [(ep.ENDPOINT_EP, 'Endpoints'), (ep.STATES_EP, 'States')]
+    for path, model in routes:
+        response = paths[path]['get']['responses']['200']
+        assert response['schema']['$ref'] == f'#/definitions/{model}'

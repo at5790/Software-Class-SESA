@@ -158,8 +158,7 @@ def test_tied_vans_first_van_wins():
 # testing
 @pytest.mark.xfail(
     strict=True,
-    reason=("Known limitation: the greedy algorithm may need to "
-            "rearrange previously assigned sites.")
+    reason="Known limitation: further development will improve the greedy algorithm to handle assignments that require rearranging previously assigned sites."
 )
 def test_assignment_when_larger_site_comes_last():
     units = [

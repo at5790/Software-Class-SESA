@@ -12,6 +12,7 @@ COUNTIES_DIR = counties
 AREAS_DIR = areas
 SITES_DIR = vaccination_sites
 CANDIDATES_DIR = candidate_sites
+CAMPAIGNS_DIR = campaigns
 ACCESS_DIR = access
 ROUTING_DIR = routing
 REQ_DIR = .
@@ -36,6 +37,7 @@ all_tests: FORCE
 	cd $(AREAS_DIR); make tests
 	cd $(SITES_DIR); make tests
 	cd $(CANDIDATES_DIR); make tests
+	cd $(CAMPAIGNS_DIR); make tests
 	cd $(ACCESS_DIR); make tests
 	cd $(ROUTING_DIR); make tests
 

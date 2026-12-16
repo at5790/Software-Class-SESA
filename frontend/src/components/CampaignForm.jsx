@@ -21,8 +21,12 @@ export const RADIUS_ERROR = 'Radius must be more than 0'
 
 // these can be 0 but not below
 const COUNT_FIELDS = ['available_doses', 'mobile_units', 'max_sites']
+// counts are whole numbers, the radius can have decimals
+const WHOLE_STEP = 1
+const ANY_STEP = 'any'
 
-// same rules as validate_campaign in server/endpoints.py, null means it's fine
+// quick check before sending, null means it's fine
+// the server checks the rest in campaigns/query.py
 export function validateCampaign(campaign) {
   for (const name of COUNT_FIELDS) {
     if (campaign[name] < 0) {
@@ -72,7 +76,13 @@ function CampaignForm({ onSubmit }) {
       {NUMBER_FIELDS.map((name) => (
         <label key={name}>
           {LABELS[name]}
-          <input type="number" step="any" name={name} value={form[name]} onChange={handleChange} />
+          <input
+            type="number"
+            step={COUNT_FIELDS.includes(name) ? WHOLE_STEP : ANY_STEP}
+            name={name}
+            value={form[name]}
+            onChange={handleChange}
+          />
         </label>
       ))}
       <label>

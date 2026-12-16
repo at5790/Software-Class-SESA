@@ -6,6 +6,9 @@ from access.validation import is_number, is_whole
 
 CAMPAIGNS_COLLECTION = 'campaigns'
 ID = 'id'
+COUNTY = 'county'
+STATUS = 'status'
+VERSION = 'version'
 OBJECTIVES = ('coverage', 'max_coverage')
 MAX_INT = 2**63 - 1
 

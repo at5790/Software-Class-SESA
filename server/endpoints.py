@@ -10,6 +10,7 @@ from flask_cors import CORS
 
 # import werkzeug.exceptions as wz
 
+import campaigns.query as cqry
 import candidate_sites.query as csqry
 import data.db_connect as dbc
 import states.query as sqry
@@ -90,6 +91,20 @@ candidate_site_model = api.clone(
     'CandidateSite', new_candidate_site_model,
     {csqry.ID: fields.String(description="Site id")})
 
+# what a new campaign takes. campaigns/query.py checks the values.
+new_campaign_model = api.clone('NewCampaign', campaign_model, {
+    cqry.COUNTY: fields.String(
+        description="County FIPS code", example='36007'),
+})
+
+# a saved campaign also has the fields the server adds
+saved_campaign_model = api.clone('SavedCampaign', new_campaign_model, {
+    cqry.ID: fields.String(description="Campaign id"),
+    cqry.STATUS: fields.String(description="Starts as Draft"),
+    cqry.VERSION: fields.Integer(
+        description="Goes up by 1 on every update"),
+})
+
 
 def validate_campaign(data):
     for field in ("available_doses", "mobile_units", "max_sites"):
@@ -124,6 +139,11 @@ SITE_ID = '/<site_id>'
 NO_SITE = 'No site has this id'
 NOT_AN_OBJECT = 'The request body must be a JSON object'
 MESSAGE = 'Message'
+CAMPAIGNS_EP = '/campaigns'
+CAMPAIGNS_RESP = 'Campaigns'
+CAMPAIGN_ID = '/<campaign_id>'
+NO_CAMPAIGN = 'No campaign has this id'
+CAMPAIGN_CHANGED = 'The campaign changed while updating, get it again'
 
 
 # The site endpoints' shared steps. qry is the site type's query module.
@@ -327,3 +347,83 @@ class CandidateSite(Resource):
         Deletes a candidate site.
         """
         return delete_site(csqry, site_id)
+
+
+def get_campaign(campaign_id):
+    campaign = cqry.get_campaign(campaign_id)
+    if not campaign:
+        api.abort(HTTPStatus.NOT_FOUND, NO_CAMPAIGN)
+    return campaign
+
+
+@api.route(CAMPAIGNS_EP)
+class Campaigns(Resource):
+    """
+    Lists the saved campaigns, and adds new ones.
+    """
+    @api.response(HTTPStatus.OK, 'Every campaign', api.model('Campaigns', {
+        CAMPAIGNS_RESP: fields.List(fields.Nested(saved_campaign_model)),
+    }))
+    def get(self):
+        """
+        Returns every saved campaign.
+        """
+        return {CAMPAIGNS_RESP: cqry.get_campaigns()}
+
+    @api.expect(new_campaign_model)
+    @api.response(HTTPStatus.CREATED, 'The new campaign',
+                  saved_campaign_model)
+    @api.response(HTTPStatus.BAD_REQUEST, 'Why the campaign is invalid')
+    def post(self):
+        """
+        Saves a campaign as a draft and returns it with its id.
+        """
+        try:
+            campaign_id = cqry.add_campaign(json_object())
+        except ValueError as err:
+            api.abort(HTTPStatus.BAD_REQUEST, str(err))
+        return get_campaign(campaign_id), HTTPStatus.CREATED
+
+
+@api.route(CAMPAIGNS_EP + CAMPAIGN_ID)
+@api.response(HTTPStatus.NOT_FOUND, NO_CAMPAIGN)
+class Campaign(Resource):
+    """
+    Gets, updates or deletes one campaign.
+    """
+    @api.response(HTTPStatus.OK, 'The campaign', saved_campaign_model)
+    def get(self, campaign_id):
+        """
+        Returns one campaign.
+        """
+        return get_campaign(campaign_id)
+
+    @api.expect(new_campaign_model)
+    @api.response(HTTPStatus.OK, 'The updated campaign',
+                  saved_campaign_model)
+    @api.response(HTTPStatus.BAD_REQUEST, 'Why the change is invalid')
+    @api.response(HTTPStatus.CONFLICT, CAMPAIGN_CHANGED)
+    def put(self, campaign_id):
+        """
+        Updates a campaign. Send only the fields to change.
+        """
+        changes = json_object()
+        # the id comes from the url, so it can't be changed
+        changes.pop(cqry.ID, None)
+        try:
+            updated = cqry.update_campaign(get_campaign(campaign_id), changes)
+        except ValueError as err:
+            api.abort(HTTPStatus.BAD_REQUEST, str(err))
+        # someone else updated it between our read and our write
+        if updated is None:
+            api.abort(HTTPStatus.CONFLICT, CAMPAIGN_CHANGED)
+        return updated
+
+    @api.response(HTTPStatus.NO_CONTENT, 'Deleted')
+    def delete(self, campaign_id):
+        """
+        Deletes a campaign.
+        """
+        if not cqry.delete_campaign(campaign_id):
+            api.abort(HTTPStatus.NOT_FOUND, NO_CAMPAIGN)
+        return '', HTTPStatus.NO_CONTENT

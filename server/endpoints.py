@@ -129,6 +129,7 @@ ENDPOINT_EP = '/endpoints'
 ENDPOINT_RESP = 'Available endpoints'
 HELLO_EP = '/hello'
 HELLO_RESP = 'hello'
+HELLO_WORD = 'world'
 STATES_EP = '/states'
 STATE_RESP = 'States:'
 SITES_EP = '/vaccination-sites'
@@ -187,17 +188,24 @@ def delete_site(qry, site_id):
     return '', HTTPStatus.NO_CONTENT
 
 
+hello_model = api.model('Hello', {
+    HELLO_RESP: fields.String(description='Always the same word',
+                              example=HELLO_WORD),
+})
+
+
 @api.route(HELLO_EP)
 class HelloWorld(Resource):
     """
     The purpose of the HelloWorld class is to have a simple test to see if the
     app is working at all.
     """
+    @api.response(HTTPStatus.OK, 'The server is running', hello_model)
     def get(self):
         """
         A trivial endpoint to see if the server is running.
         """
-        return {HELLO_RESP: 'world'}
+        return {HELLO_RESP: HELLO_WORD}
 
 
 @api.route(ENDPOINT_EP)

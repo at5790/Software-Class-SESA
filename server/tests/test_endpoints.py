@@ -17,11 +17,29 @@ import server.endpoints as ep
 
 TEST_CLIENT = ep.app.test_client()
 
+# where swagger.json keeps each part of the docs
+SWAGGER_EP = '/swagger.json'
+PATHS = 'paths'
+GET = 'get'
+RESPONSES = 'responses'
+SCHEMA = 'schema'
+REF = '$ref'
+DEFINITIONS = 'definitions'
+PROPERTIES = 'properties'
+
 
 def test_hello():
     resp = TEST_CLIENT.get(ep.HELLO_EP)
-    resp_json = resp.get_json()
-    assert ep.HELLO_RESP in resp_json
+    assert resp.status_code == OK
+    assert resp.get_json() == {ep.HELLO_RESP: ep.HELLO_WORD}
+
+
+def test_swagger_documents_the_hello_response():
+    swagger = TEST_CLIENT.get(SWAGGER_EP).get_json()
+    ok = swagger[PATHS][ep.HELLO_EP][GET][RESPONSES][str(OK)]
+    assert ok[SCHEMA][REF].endswith(ep.hello_model.name)
+    model = swagger[DEFINITIONS][ep.hello_model.name]
+    assert ep.HELLO_RESP in model[PROPERTIES]
 
 
 def test_endpoints():

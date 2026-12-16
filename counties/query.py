@@ -12,7 +12,20 @@ STATE_FIPS = 'state_fips'
 # lat/lon swapped or a 0, 0 placeholder.
 MAX_KM_FROM_COUNTY = 100
 
+# counties don't change while the server runs, so keep each state's counties
+# in RAM after the first read, keyed by (database, state fips)
+_cache = {}
+
 
 def get_counties(state_fips, db=dbc.SE_DB):
     """Return every county in the state with this FIPS code."""
-    return dbc.read(COUNTIES_COLLECTION, db=db, filt={STATE_FIPS: state_fips})
+    key = (db, state_fips)
+    if key not in _cache:
+        _cache[key] = dbc.read(COUNTIES_COLLECTION, db=db,
+                               filt={STATE_FIPS: state_fips})
+    return _cache[key]
+
+
+def clear_cache():
+    """Forget the saved counties, so the next call reads the database again."""
+    _cache.clear()

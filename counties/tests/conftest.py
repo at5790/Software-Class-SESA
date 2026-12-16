@@ -11,3 +11,11 @@ def loaded_counties():
     load.load_counties(db=dbc.TEST_DB)
     yield
     dbc.drop(qry.COUNTIES_COLLECTION, db=dbc.TEST_DB)
+
+
+@pytest.fixture(autouse=True)
+def empty_cache():
+    """Start and end every test with no saved counties."""
+    qry.clear_cache()
+    yield
+    qry.clear_cache()

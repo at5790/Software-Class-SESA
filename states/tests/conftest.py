@@ -11,3 +11,11 @@ def loaded_states():
     load.load_states(db=dbc.TEST_DB)
     yield
     dbc.drop(qry.STATES_COLLECTION, db=dbc.TEST_DB)
+
+
+@pytest.fixture(autouse=True)
+def empty_cache():
+    """Start and end every test with no saved states."""
+    qry.clear_cache()
+    yield
+    qry.clear_cache()

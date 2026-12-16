@@ -7,6 +7,7 @@ export const API_HOST = new URL(API_URL).host
 export const HELLO_PATH = '/hello'
 export const STATES_PATH = '/states'
 export const SITES_PATH = '/vaccination-sites'
+export const CAMPAIGNS_PATH = '/campaigns'
 export const COUNTY_ARG = 'county'
 
 // key the sites list comes under, SITES_RESP in endpoints.py
@@ -92,4 +93,9 @@ export function updateSite(id, changes) {
 
 export function deleteSite(id) {
   return sendJson(DELETE, `${SITES_PATH}/${id}`)
+}
+
+// saves a campaign as a draft and returns it with its id, status and version
+export function addCampaign(campaign) {
+  return sendJson(POST, CAMPAIGNS_PATH, campaign)
 }

@@ -1,8 +1,8 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import {
-  API_URL, COUNTY_ARG, DELETE, HELLO_PATH, JSON_HEADERS, MESSAGE_KEY, NO_CONTENT, POINT, POST,
+  API_URL, CAMPAIGNS_PATH, COUNTY_ARG, DELETE, HELLO_PATH, JSON_HEADERS, MESSAGE_KEY, NO_CONTENT, POINT, POST,
   PUT, SITES_KEY, SITES_PATH, STATES_PATH,
-  addSite, deleteSite, getHello, getJson, getSites, getStates, newSite, sendJson, updateSite,
+  addCampaign, addSite, deleteSite, getHello, getJson, getSites, getStates, newSite, sendJson, updateSite,
 } from './client.js'
 
 const OK_STATUS = 200
@@ -19,6 +19,8 @@ const NEW_SITE = { name: 'Test Clinic', capacity: 100 }
 const SAVED_SITE = { ...NEW_SITE, id: '2' }
 const CHANGES = { capacity: 50 }
 const REASON = 'capacity must be a whole number of at least 0'
+const CAMPAIGN = { available_doses: 1000, mobile_units: 3, max_sites: 5, radius: 2.5 }
+const SAVED_CAMPAIGN = { ...CAMPAIGN, id: '3', status: 'Draft', version: 1 }
 
 // swap in a fake fetch that returns the given status and body
 function mockFetch(status, body) {
@@ -121,5 +123,15 @@ test('newSite adds the location, county, state and active the server needs', () 
     county_fips: COUNTY,
     state_fips: STATE,
     active: true,
+  })
+})
+
+test('addCampaign posts the campaign as json and returns the saved one', async () => {
+  const fetchMock = mockFetch(CREATED_STATUS, SAVED_CAMPAIGN)
+  expect(await addCampaign(CAMPAIGN)).toEqual(SAVED_CAMPAIGN)
+  expect(fetchMock).toHaveBeenCalledWith(`${API_URL}${CAMPAIGNS_PATH}`, {
+    method: POST,
+    headers: JSON_HEADERS,
+    body: JSON.stringify(CAMPAIGN),
   })
 })
